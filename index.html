@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample worlds</title>
+<style>
+  :root { --bench: #cfd9e2; --sheet: #eef2f6; --ink: #14222e; --quiet: #465766; --line: #9fb0bf; --blue: #005a8e; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bench); color: var(--ink); font: 17px/1.5 "Avenir Next", Avenir, "Segoe UI", sans-serif; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 28px 28px 64px; }
+  h1 { font-size: 30px; line-height: 1.2; font-weight: 700; margin: 0; }
+  h2 { font-size: 27px; line-height: 1.2; font-weight: 700; margin: 0 0 12px; }
+  h3 { font-size: 17px; font-weight: 700; margin: 26px 0 6px; }
+  p { margin: 0 0 12px; max-width: 62ch; }
+  .scene { display: block; }
+  svg.scene { width: 100%; height: auto; }
+  button { font: inherit; color: var(--ink); cursor: pointer; border-radius: 0; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  #worlds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 18px 14px; margin: 16px 0 26px; }
+  .group { grid-column: span var(--n); min-width: 0; }
+  .group h2 { font-size: 17px; line-height: 1.3; margin: 0; }
+  .group p { font-size: 14px; line-height: 1.35; color: var(--quiet); margin: 0 0 8px; }
+  .group.alone p { max-width: none; }
+  .tiles { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; align-items: start; }
+  #group { display: inline-block; font-size: 15px; font-weight: 600; padding: 3px 10px; margin: 0 0 14px; background: var(--ink); color: #fff; }
+  .tile { background: none; border: 0; padding: 0 0 5px; text-align: left; font-size: 14px; line-height: 1.2; border-bottom: 5px solid transparent;
+          display: grid; grid-template-columns: 50px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 8px; min-height: 60px; }
+  .tile .scene { width: 50px !important; height: 50px; grid-row: 1 / 3; }
+  .tile b { font-size: 17px; line-height: 1.1; }
+  .tile:hover { border-bottom-color: var(--line); }
+  .tile[aria-pressed="true"] { border-bottom-color: var(--ink); }
+
+  #stage { display: grid; grid-template-columns: 448px minmax(0, 1fr); gap: 44px; align-items: start; }
+  @media (min-width: 961px) and (min-height: 760px) { #stage > section:first-child { position: sticky; top: 24px; } }
+  #game { width: 448px; max-width: 100%; }
+  #game .scene { margin: 0 auto; }
+  #game figure { margin: 0; min-width: 0; }
+  #game figcaption { font-weight: 700; margin-bottom: 6px; }
+  .compare #game { width: 700px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .compare #game .scene { margin: 0; }
+  .compare#stage { grid-template-columns: 700px minmax(0, 1fr); gap: 40px; }
+  .compare #bar, .compare #pad { max-width: 448px; }
+  .compare #things { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  #choices { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0; font-size: 16px; }
+  label { display: flex; gap: 9px; align-items: center; cursor: pointer; }
+  input { width: 18px; height: 18px; accent-color: var(--blue); margin: 0; flex: none; }
+  #looks { border: 0; margin: 0 0 14px; padding: 0; font-size: 16px; display: grid; gap: 4px; }
+  #looks legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+  #looks span { color: var(--quiet); }
+  #bar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
+  #bar span { color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .plain { background: var(--sheet); border: 1px solid var(--line); padding: 7px 14px; }
+  .plain:hover { border-color: var(--ink); }
+  #pad { display: grid; grid-template-columns: repeat(3, 52px) 1fr; grid-template-rows: 44px 44px; gap: 6px; }
+  #pad button { padding: 0; }
+  #pad [data-key="ArrowUp"] { grid-area: 1 / 2; } #pad [data-key="ArrowLeft"] { grid-area: 2 / 1; }
+  #pad [data-key="ArrowDown"] { grid-area: 2 / 2; } #pad [data-key="ArrowRight"] { grid-area: 2 / 3; }
+  #pad [data-key=" "] { grid-area: 2 / 4; }
+  #looking { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  #looking b { margin-right: 6px; }
+  .note { color: var(--quiet); font-size: 15px; margin-top: 12px; }
+  #problem { background: #fff; border: 2px solid #b23c00; padding: 10px 14px; margin-bottom: 20px; }
+
+  #facts { color: var(--quiet); margin-top: 22px; }
+  .main { background: var(--blue); color: #fff; border: 1px solid var(--blue); padding: 10px 18px; font-weight: 600; margin-top: 8px; }
+  .main:hover { background: #00466f; }
+  #rules ul { margin: 0; padding-left: 20px; max-width: 64ch; } #rules li { margin-bottom: 7px; }
+  #things { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 16px; }
+  #things div { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+  #things canvas, #things svg { flex: none; width: 40px; height: 40px; }
+  #keys { margin: 0; padding-left: 20px; }
+  #inside { background: var(--sheet); padding: 18px 20px; margin-top: 26px; }
+  #inside label { font-weight: 700; }
+  #live { margin-top: 12px; }
+  #state { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+  #state div { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  #state dt { display: inline; color: var(--quiet); } #state dt::after { content: ": "; } #state dd { display: inline; margin: 0; font-weight: 600; }
+  @media (max-width: 1120px) { .compare#stage { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 960px) { #stage { grid-template-columns: minmax(0, 1fr); gap: 28px; } #worlds { display: block; } .group { margin-bottom: 24px; } .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .page { padding: 18px 16px 48px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="g-space" viewBox="0 0 32 32"><path fill="#141b3a" d="M0 0h32v32H0z"/><circle cx="9" cy="21" r="1.100" fill="#7783b5"/><circle cx="24" cy="8" r=".8" fill="#7783b5"/></symbol>
+<symbol id="p-sun" viewBox="0 0 64 64"><g stroke="#f5a300" stroke-width="4" stroke-linecap="round"><path d="M32 4v7M32 53v7M4 32h7M53 32h7M12 12l5 5M47 47l5 5M12 52l5-5M47 17l5-5"/></g><circle cx="32" cy="32" r="16" fill="#ffc928"/></symbol>
+<symbol id="p-moon" viewBox="0 0 64 64"><path fill="#f3efd6" d="M42 8A25 25 0 1 0 56 42 20 20 0 0 1 42 8z"/></symbol>
+<symbol id="p-cloud" viewBox="0 0 96 32"><path fill="#8b98a8" d="M14 30a11 11 0 0 1 2-21A17 13 0 0 1 46 6a15 12 0 0 1 26 4 11 10 0 0 1 10 20z"/><path fill="#a9b5c3" d="M20 21a9 8 0 0 1 6-11 14 9 0 0 1 20 0 14 9 0 0 1 22 4z"/></symbol>
+<symbol id="p-drop" viewBox="0 0 32 32"><path fill="#1f74d1" d="M16 2c6 8 10 13 10 18a10 10 0 0 1-20 0C6 15 10 10 16 2z"/><path stroke="#bfe0ff" stroke-width="2.500" stroke-linecap="round" fill="none" d="M10.500 20q.5 4 4 5.500"/></symbol>
+<symbol id="p-cube" viewBox="0 0 32 32"><path fill="#a5dcf5" stroke="#4b9cc7" stroke-width="2" d="M3 3h26v26H3z"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M8 15l7-7M8 23L23 8"/></symbol>
+<symbol id="p-ship" viewBox="0 0 32 32"><path fill="#ff9a2e" d="M12 27h8l-4 5z"/><path fill="#8fa0b8" d="M16 12L31 26v2H1v-2z"/><path fill="#dde6f2" d="M16 1c5 6 6 14 5 26H11C10 15 11 7 16 1z"/><circle cx="16" cy="13" r="3" fill="#3c8ee0"/></symbol>
+<symbol id="p-alien" viewBox="0 0 32 32"><path stroke="#5fc7f2" stroke-width="2.500" stroke-linecap="round" d="M10 9L6 3M22 9l4-6"/><path fill="#5fc7f2" d="M4 17C4 10 9 7 16 7s12 3 12 10v5H4zM5 22h5v7H5zM13.500 22h5v5h-5zM22 22h5v7h-5z"/><g fill="#141b3a"><circle cx="11" cy="15.500" r="2.800"/><circle cx="21" cy="15.500" r="2.800"/></g></symbol>
+<symbol id="p-bomb" viewBox="0 0 32 32"><path stroke="#ffd34d" stroke-width="2.500" fill="none" stroke-linecap="round" d="M20 10q2-6 7-5"/><circle cx="15" cy="19" r="10.500" fill="#f08a1d"/><circle cx="11" cy="15.500" r="2.800" fill="#ffd9a3"/><circle cx="27.500" cy="5" r="2.500" fill="#fff2a8"/></symbol>
+<symbol id="p-laser" viewBox="0 0 32 32"><rect x="12" y="3" width="8" height="26" rx="4" fill="#ff4b3a"/><rect x="14.500" y="6" width="3" height="20" rx="1.500" fill="#ffd0c8"/></symbol>
+<symbol id="g-table" viewBox="0 0 32 32"><path fill="#ead9bd" d="M0 0h32v32H0z"/></symbol>
+<symbol id="g-day" viewBox="0 0 32 32"><path fill="#cfeafb" d="M0 0h32v32H0z"/></symbol>
+<symbol id="g-rain" viewBox="0 0 32 32"><path fill="#dbe4ec" d="M0 0h32v32H0z"/></symbol>
+<symbol id="p-magnet-blue" viewBox="0 0 32 32"><path fill="#2a62c4" d="M2 0h28v32H2z"/><path fill="#6d9cf0" d="M6 0h5v32H6z"/></symbol>
+<symbol id="p-magnet-red" viewBox="0 0 32 32"><path fill="#c7362c" d="M2 0h28v32H2z"/><path fill="#f07a70" d="M6 0h5v32H6z"/></symbol>
+<symbol id="p-runner" viewBox="0 0 32 32"><path fill="#d32f24" d="M8 3h14l5 5H8zM9 16h14v9H9z"/><path fill="#f6c79b" d="M10 8h13v8H10z"/><path fill="#5b3518" d="M8 25h6v6H6v-3zM18 25h6l2 3v3h-8z"/><circle cx="19" cy="11" r="1.300" fill="#222"/></symbol>
+<symbol id="p-platform" viewBox="0 0 32 32"><path fill="#b5652b" d="M0 0h32v32H0z"/><path fill="#55a845" d="M0 0h32v9H0z"/><path stroke="#8f4c1d" stroke-width="2" d="M0 20h32M10 9v11M22 20v12"/></symbol>
+<symbol id="p-coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#ffc928" stroke="#c98a00" stroke-width="2.500"/><path stroke="#c98a00" stroke-width="3" stroke-linecap="round" d="M16 10v12"/></symbol>
+<symbol id="p-enemy" viewBox="0 0 32 32"><path fill="#4b4fa8" d="M0 0h32v32H0z"/><circle cx="16" cy="16" r="8" fill="#fff"/><circle cx="16" cy="17" r="4" fill="#222"/></symbol>
+<symbol id="p-shot" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#8e44ad"/><circle cx="14" cy="13.500" r="2" fill="#dcb8ea"/></symbol>
+<symbol id="p-greycloud" viewBox="0 0 32 32"><path fill="#8b98a8" d="M0 0h32v32H0z"/><circle cx="10" cy="14" r="8" fill="#9dabba"/><circle cx="24" cy="22" r="7" fill="#9dabba"/></symbol>
+</defs></svg>
+<div class="page">
+  <h1>Choose a world to explore</h1>
+  <nav id="worlds" aria-label="Worlds"></nav>
+  <div id="problem" role="alert" hidden></div>
+  <main id="stage" class="compare">
+    <section aria-label="The world">
+      <div id="game" tabindex="0" role="application" aria-label="The world you are playing. Press keys to act."></div>
+      <div id="choices">
+        <label><input type="checkbox" id="compare"> Compare with plain squares</label>
+        <label><input type="checkbox" id="whole"> Show the whole world</label>
+        <label id="window" hidden><input type="checkbox" id="partial" checked> Partial view</label>
+      </div>
+      <fieldset id="looks"><legend>Look</legend>
+        <label id="first"><input type="radio" name="look" value="squares"> Plain squares <span>what an AI agent sees</span></label>
+        <label><input type="radio" name="look" value="pictures"> Pictures</label>
+        <label><input type="radio" name="look" value="shapes" checked> Grid shapes</label>
+      </fieldset>
+      <div id="bar"><span id="step"></span><button class="plain" id="reset">Start a new world</button></div>
+      <div id="pad">
+        <button class="plain" data-key="ArrowUp" aria-label="Up arrow">↑</button>
+        <button class="plain" data-key="ArrowLeft" aria-label="Left arrow">←</button>
+        <button class="plain" data-key="ArrowDown" aria-label="Down arrow">↓</button>
+        <button class="plain" data-key="ArrowRight" aria-label="Right arrow">→</button>
+        <button class="plain" data-key=" ">Space</button>
+      </div>
+      <div id="looking" hidden>
+        <b>Move your view</b>
+        <button class="plain" data-key="w" aria-label="Look up, W">W ↑</button>
+        <button class="plain" data-key="a" aria-label="Look left, A">A ←</button>
+        <button class="plain" data-key="s" aria-label="Look down, S">S ↓</button>
+        <button class="plain" data-key="d" aria-label="Look right, D">D →</button>
+      </div>
+      <p class="note">Letters and numbers are actions too. Many keys do nothing, but every press lets one step of time pass.</p>
+    </section>
+    <section aria-label="About this world">
+      <h2 id="title"></h2>
+      <p id="group"></p>
+      <p id="about"></p>
+      <p id="look"></p>
+      <h3>What you can do</h3><ul id="keys"></ul>
+      <h3>What is what</h3><div id="things"></div>
+      <p id="facts"></p>
+      <button class="main" id="reveal" aria-expanded="false" aria-controls="rules">Show the hidden rules</button>
+      <div id="rules" hidden>
+        <h3>Rules</h3><ul id="list"></ul>
+        <h3>What is hidden from the player</h3><ul id="unseen"></ul>
+        <h3>What it tests</h3><p id="tests"></p>
+        <div id="inside">
+          <label><input type="checkbox" id="peek"> Show the hidden state while I play</label>
+          <div id="live" hidden><dl id="state"></dl></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="note">Worlds G to K are ports of programs from <a href="https://github.com/BasisResearch/Autumn.cpp">AutumnBench</a> by Basis Research Institute, under the <a href="LICENSE.txt">MIT licence</a>.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/pyodide@0.28.3/pyodide.js"></script>
+<script>
+// This page has no server: the worlds run here, in Python.
+const PAGE_DATA = {"catalogue": {"worlds": [{"letter": "G", "view": "16 × 16", "picture": [[4, 4, 0, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "partial": true, "name": "Rain and ice", "group": "autumn", "origin": "Port of ice, the example game of AutumnBench", "about": "You control the weather: a rain cloud, and the sun and moon. Nothing here is random.", "look": "Make it rain by day, then by night, and compare what happens to the drops.", "keys": ["Left and right: move the cloud", "Down: let one drop fall", "Space: switch between day and night"], "things": [[4, "sun", "sun", "Sun"], [9, "moon", "moon", "Moon"], [9, "cloud", "cloud", "Rain cloud"], [5, "drop", "drop", "Water"], [2, "cube", "cube", "Ice"], [0, null, null, "Sky"]], "ground": "sky"}, {"letter": "H", "view": "16 × 16", "picture": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 5, 0, 0, 5, 0, 0, 5, 0, 0, 5, 0, 0, 5, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 5, 0, 0, 5, 0, 0, 5, 0, 0, 5, 0, 0, 5, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0]], "partial": true, "name": "Space invaders", "group": "autumn", "origin": "Port of space_invaders, from the test programs of the AutumnBench interpreter", "about": "You fly the ship at the bottom. Two rows of aliens drop bombs on you.", "look": "Work out when the aliens move, when they drop bombs, and which part is chance.", "keys": ["Left and right: move your ship", "Up: shoot"], "things": [[9, "ship", "ship", "Your ship"], [5, "alien", "alien", "Alien"], [1, "bomb", "bomb", "Bomb"], [6, "laser", "laser", "Your shot"], [0, null, null, "Space"]], "ground": "space"}, {"letter": "I", "view": "16 × 16", "picture": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 5, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 5, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "partial": true, "name": "Magnets", "group": "autumn", "origin": "Port of magnets, from the test programs of the AutumnBench interpreter", "about": "There are two magnets on a table. You move the blue one. The red one never moves. Nothing here is random.", "look": "Bring the magnets close from different sides. When do they pull, and when do they refuse to touch?", "keys": ["Arrow keys: move the blue magnet"], "things": [[5, "full3", "magnet-blue", "Your magnet"], [6, "full3", "magnet-red", "Fixed magnet"], [0, null, null, "Table"]], "ground": "table"}, {"letter": "J", "view": "16 × 16", "picture": [[8, 8, 8, 8, 8, 8, 5, 5, 5, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 5, 5, 5, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 4, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 1, 1, 1, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 1, 1, 1, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 1, 1, 1, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [8, 8, 8, 8, 8, 8, 8, 6, 8, 8, 8, 8, 8, 8, 8, 8]], "partial": true, "name": "Mario", "group": "autumn", "origin": "Port of mario, from the test programs of the AutumnBench interpreter", "about": "You can walk and jump on platforms. There are three coins, and an enemy moves along the top. Nothing here is random.", "look": "Find out what the coins are good for.", "keys": ["Left and right: walk", "Up: jump", "Space: shoot, when you can"], "things": [[6, "runner", "runner", "You"], [1, "full3", "platform", "Platform"], [4, "coin", "coin", "Coin"], [5, "full3", "enemy", "Enemy"], [7, "dot", "shot", "Your shot"], [8, null, null, "Sky"]], "ground": "day"}, {"letter": "K", "view": "17 × 17", "picture": [[9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "partial": true, "name": "Slanting rain", "group": "autumn", "origin": "Port of wind, from the test programs of the AutumnBench interpreter", "about": "Rain falls from a wide cloud, and you can change something about it. Nothing here is random.", "look": "Press left and right, and watch how the drops fall. How many different ways can they fall?", "keys": ["Left and right: change the weather"], "things": [[9, "full3", "greycloud", "Cloud"], [2, "drop", "drop", "Rain drop"], [0, null, null, "Sky"]], "ground": "rain"}], "groups": [{"id": "autumn", "name": "AutumnBench", "label": "AutumnBench", "note": "Ported from the original programs, and checked against them frame by frame."}], "palette": ["#000000", "#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#FFFFFF", "#999999"], "keys": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Enter", "Backspace", "Tab", "Escape"], "shapes": {"full3": ["###", "###", "###"], "runner": [".#.", "###", "#.#"], "coin": [".#.", "###", ".#."], "dot": ["...", ".#.", "..."], "sun": ["..##..", ".####.", "######", "######", ".####.", "..##.."], "moon": ["..###.", ".###..", "###...", "###...", ".###..", "..###."], "cloud": ["..#####..", "#########", ".#######."], "drop": [".#.", "###", "###"], "cube": ["###", "#.#", "###"], "ship": [".#.", "###", "#.#"], "alien": ["#.#", "###", "#.#"], "bomb": [".#.", "###", ".#."], "laser": [".#.", ".#.", ".#."]}}, "rules": {"G": {"tests": "A rule that depends on a condition you can see.", "rules": ["By day, drops are water: they fall, then run sideways towards the nearest gap in the row below.", "By night, everything freezes: ice falls straight down and piles up.", "Day and night change all the drops at once, wherever they are.", "Drops hang still on a step where you press down or Space."], "hidden": ["Only the rules: everything else is on the screen"]}, "H": {"tests": "A hidden clock, random events, and events that interfere.", "rules": ["The two rows of aliens shift by one cell in opposite directions every 5 steps, back and forth.", "Every 5 steps, one alien chosen at random drops a bomb. It falls by one cell per step.", "A shot that reaches an alien removes it. A shot and a bomb in the same cell remove each other.", "If a bomb hits your ship, the ship vanishes. You can still move, unseen, but no longer shoot.", "A shot or a bomb beside your ship blocks it from moving there.", "If an alien is hit on the very step its row should shift, the row misses that shift. A row can drift out of sight this way, and still drop bombs."], "hidden": ["The clock", "Whether you can still shoot, and where you are once the ship is gone", "Aliens that drifted out of sight"]}, "I": {"tests": "A hidden rule about how two things act on each other.", "rules": ["Each magnet has two different ends: its upper cell and its lower cell.", "Different ends attract: when they are two cells apart in a straight line, your magnet jumps one cell closer.", "Same ends repel: a move that would bring them side by side does not happen.", "Your magnet cannot go through the red one, but it can leave the table. It is then out of sight, and can come back."], "hidden": ["Which end is which: both look the same", "Where your magnet is, once it has left the table"]}, "J": {"tests": "A hidden count, and a chain of causes: coin, shot, enemy.", "rules": ["Up jumps 4 cells at once, through whatever is between, but only when you stand on something. You then fall one cell per step.", "You do not fall on a step where you walk or jump, so you can walk on air.", "Each coin gives you one shot.", "Space uses one shot. It flies straight up by one cell per step.", "A shot that meets a platform sticks under it for ever.", "The enemy moves back and forth along the top. One shot removes it."], "hidden": ["How many shots you have"]}, "K": {"tests": "A hidden variable that you control, but see only through its effects.", "rules": ["There is a wind: to the left, none, or to the right. Each press changes it by one, no further than that.", "All drops fall one cell per step, and the wind moves them one cell sideways as they fall.", "A press takes effect one step later.", "Four new drops leave the cloud every 5 steps, always from the same places.", "A drop blown out at a side can be blown back in."], "hidden": ["The wind", "The clock of the rain", "Drops that are out of sight"]}, "GP": {"tests": "A rule that depends on a condition you can see. Also: choosing where to look, and remembering what you saw.", "rules": ["By day, drops are water: they fall, then run sideways towards the nearest gap in the row below.", "By night, everything freezes: ice falls straight down and piles up.", "Day and night change all the drops at once, wherever they are.", "Drops hang still on a step where you press down or Space.", "W, A, S and D move your view by 3 cells. It cannot leave the grid.", "Looking takes a step: everything else goes on meanwhile."], "hidden": ["Everything outside your view, and where your view is"]}, "HP": {"tests": "A hidden clock, random events, and events that interfere. Also: choosing where to look, and remembering what you saw.", "rules": ["The two rows of aliens shift by one cell in opposite directions every 5 steps, back and forth.", "Every 5 steps, one alien chosen at random drops a bomb. It falls by one cell per step.", "A shot that reaches an alien removes it. A shot and a bomb in the same cell remove each other.", "If a bomb hits your ship, the ship vanishes. You can still move, unseen, but no longer shoot.", "A shot or a bomb beside your ship blocks it from moving there.", "If an alien is hit on the very step its row should shift, the row misses that shift. A row can drift out of sight this way, and still drop bombs.", "W, A, S and D move your view by 3 cells. It cannot leave the grid.", "Looking takes a step: everything else goes on meanwhile."], "hidden": ["Everything outside your view, and where your view is", "The clock", "Whether you can still shoot, and where you are once the ship is gone", "Aliens that drifted out of sight"]}, "IP": {"tests": "A hidden rule about how two things act on each other. Also: choosing where to look, and remembering what you saw.", "rules": ["Each magnet has two different ends: its upper cell and its lower cell.", "Different ends attract: when they are two cells apart in a straight line, your magnet jumps one cell closer.", "Same ends repel: a move that would bring them side by side does not happen.", "Your magnet cannot go through the red one, but it can leave the table. It is then out of sight, and can come back.", "W, A, S and D move your view by 3 cells. It cannot leave the grid.", "Looking takes a step: everything else goes on meanwhile."], "hidden": ["Everything outside your view, and where your view is", "Which end is which: both look the same", "Where your magnet is, once it has left the table"]}, "JP": {"tests": "A hidden count, and a chain of causes: coin, shot, enemy. Also: choosing where to look, and remembering what you saw.", "rules": ["Up jumps 4 cells at once, through whatever is between, but only when you stand on something. You then fall one cell per step.", "You do not fall on a step where you walk or jump, so you can walk on air.", "Each coin gives you one shot.", "Space uses one shot. It flies straight up by one cell per step.", "A shot that meets a platform sticks under it for ever.", "The enemy moves back and forth along the top. One shot removes it.", "W, A, S and D move your view by 3 cells. It cannot leave the grid.", "Looking takes a step: everything else goes on meanwhile."], "hidden": ["Everything outside your view, and where your view is", "How many shots you have"]}, "KP": {"tests": "A hidden variable that you control, but see only through its effects. Also: choosing where to look, and remembering what you saw.", "rules": ["There is a wind: to the left, none, or to the right. Each press changes it by one, no further than that.", "All drops fall one cell per step, and the wind moves them one cell sideways as they fall.", "A press takes effect one step later.", "Four new drops leave the cloud every 5 steps, always from the same places.", "A drop blown out at a side can be blown back in.", "W, A, S and D move your view by 3 cells. It cannot leave the grid.", "Looking takes a step: everything else goes on meanwhile."], "hidden": ["Everything outside your view, and where your view is", "The wind", "The clock of the rain", "Drops that are out of sight"]}}, "files": {"numpy.py": "\"\"\"A small stand-in for numpy: a grid of integers.\"\"\"\nint64 = int\n\n\nclass array:\n    def __init__(self, rows, dtype=int):\n        self.rows = [list(row) for row in rows]\n\n    shape = property(lambda self: (len(self.rows), len(self.rows[0])))\n\n    def tolist(self):\n        return [list(row) for row in self.rows]\n\n    def tobytes(self):\n        return bytes(x for row in self.rows for x in row)\n\n    def copy(self):\n        return array(self.rows)\n\n    def __getitem__(self, place):\n        r, c = place\n        return array([row[c] for row in self.rows[r]])\n\n    def __setitem__(self, place, value):\n        r, c = place\n        for row in self.rows[r] if isinstance(r, slice) else [self.rows[r]]:\n            for i in range(len(row))[c] if isinstance(c, slice) else [c]:\n                row[i] = value\n", "sample_world/__init__.py": "", "sample_world/world.py": "KEYS = ('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Enter', 'Backspace', 'Tab', 'Escape')\nPALETTE = ('#000000', '#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#FFFFFF', '#999999')\n", "sample_world/worlds/__init__.py": "", "sample_world/worlds/base.py": "\"\"\"What every world shares: the interface of docs/2026-12-24_environment_design_state.md, section 2.\n\nA world is a subclass with a frozen State (field t, and agent if the view is centred) and four methods:\n\n    _start(rng)          the first state, drawn from the seed\n    _branches(s, key)    every possible next state with its probability: [(p, state), ...]\n    _grid(s)             the whole world as colours (rows of integers 0 to 9), for checking\n    _render(s)           the observation: 5x5 colours centred on the agent (the default crops _grid);\n                         return self._whole(s) if everything is seen\n\nstep() draws from _branches and next_observation_distribution() sums over it, so the two cannot\ndisagree. World A (sample_world/world.py) has the same interface.\n\"\"\"\nimport dataclasses\nimport random\n\nimport numpy as np\n\nfrom sample_world.world import KEYS, PALETTE\n\nUP, RIGHT, DOWN, LEFT = DIRECTIONS = ((-1, 0), (0, 1), (1, 0), (0, -1))      # clockwise\nMOVES = {'ArrowUp': UP, 'ArrowRight': RIGHT, 'ArrowDown': DOWN, 'ArrowLeft': LEFT}\nVIEW = 2                                       # a 5x5 window, as in World A\nWALL = 9\n\n\ndef add(cell, d):\n    return cell[0] + d[0], cell[1] + d[1]\n\n\ndef neighbours(cell):\n    return [add(cell, d) for d in DIRECTIONS]\n\n\ndef cells_of(layout, char):\n    return tuple((r, c) for r, row in enumerate(layout) for c, x in enumerate(row) if x == char)\n\n\nclass World:\n    name = title = None\n    keys, n_actions = KEYS, len(KEYS)\n    n_colours, palette = 10, PALETTE\n    shape = (2 * VIEW + 1, 2 * VIEW + 1)\n    edges_joined = False\n\n\n    def __init__(self):\n        self._s, self._rng, self.seed = None, random.Random(), None\n\n    # ---- the interface of section 2\n    def reset(self, seed):\n        self.seed = int(seed)\n        self._rng = random.Random(self.seed)\n        self._s = self._start(self._rng)\n        return self.observation()\n\n    def step(self, action):\n        x, total = self._rng.random(), 0.0\n        for p, state in self._merged(self._key(action)):\n            total += p\n            if x \u003c total:\n                break\n        self._s = state\n        return self.observation()\n\n    def snapshot(self):\n        return self._s, self._rng.getstate(), self.seed\n\n    def restore(self, snapshot):\n        self._s, rng_state, self.seed = snapshot\n        self._rng.setstate(rng_state)\n\n    def next_observation_distribution(self, action):\n        merged = {}\n        for p, state in self._merged(self._key(action)):\n            obs = self._render(state)\n            k = obs.tobytes()\n            merged[k] = (obs, merged[k][1] + p if k in merged else p)\n        return sorted(merged.values(), key=lambda x: -x[1])\n\n    def sample_next_observations(self, action, n, seed=0):\n        rng, out = random.Random(seed), []\n        for _ in range(n):\n            twin = self.copy()\n            twin._rng = random.Random(rng.getrandbits(64))\n            out.append(twin.step(action))\n        return out\n\n    # ---- helpers\n    def copy(self):\n        twin = type(self)()\n        twin.restore(self.snapshot())\n        return twin\n\n    def observation(self):\n        return self._render(self._s)\n\n    def hidden(self):\n        \"\"\"The true state, for checking and for tests. No agent or player is given this.\"\"\"\n        return {**dataclasses.asdict(self._s), 'seed': self.seed}\n\n    def full_grid(self):\n        \"\"\"The whole world as colours, for checking. No agent or player is given this.\"\"\"\n        return self._whole(self._s)\n\n    def _key(self, action):\n        if isinstance(action, str):\n            if action not in KEYS:\n                raise ValueError(f'unknown key {action!r}')\n            return action\n        if not 0 \u003c= int(action) \u003c len(KEYS):\n            raise ValueError(f'action {action} outside 0..{len(KEYS) - 1}')\n        return KEYS[int(action)]\n\n    def _merged(self, key):\n        \"\"\"The branches, with equal states merged and their probabilities added.\"\"\"\n        out = {}\n        for p, state in self._branches(self._s, key):\n            if p > 0:\n                out[state] = out.get(state, 0.0) + p\n        return [(p, state) for state, p in out.items()]\n\n    def _whole(self, s):\n        return np.array(self._grid(s), dtype=np.int64)\n\n    def _render(self, s):\n        grid, (r0, c0) = self._grid(s), s.agent\n        h, w = len(grid), len(grid[0])\n        return np.array([[grid[r][c] if 0 \u003c= r \u003c h and 0 \u003c= c \u003c w else WALL\n                          for c in range(c0 - VIEW, c0 + VIEW + 1)]\n                         for r in range(r0 - VIEW, r0 + VIEW + 1)], dtype=np.int64)\n", "engine.py": "\"\"\"The worlds of the hub while they are played: used by hub.py, and by the page that build_site.py makes.\"\"\"\nimport random\n\n\nclass Playing:\n    \"\"\"One running world for each name in worlds. describe(name, hidden) puts the hidden variables in words.\"\"\"\n\n    def __init__(self, worlds, describe):\n        self.worlds, self.describe = {name: W() for name, W in worlds.items()}, describe\n        for name in worlds:\n            self.worlds[name].reset(random.randrange(10 ** 6))\n\n    def now(self, name):\n        return self._result(name, self.worlds[name].observation())\n\n    def step(self, name, key):\n        return self._result(name, self.worlds[name].step(key))\n\n    def reset(self, name):\n        return self._result(name, self.worlds[name].reset(random.randrange(10 ** 6)))\n\n    def _result(self, name, obs):\n        world = self.worlds[name]\n        hidden = world.hidden()\n        result = {'obs': obs.tolist(), 'step': hidden['t']}\n        if 'window' in hidden:                       # the page draws the whole and cuts the window out of it\n            result.update(full=world.full_grid().tolist(), window=list(hidden['window']))\n        return result\n\n    def inside(self, name):\n        \"\"\"The whole world, which of its cells are in view, and its hidden variables, now.\"\"\"\n        world = self.worlds[name]\n        hidden, full, obs = world.hidden(), world.full_grid().tolist(), world.observation().tolist()\n        rows, cols = len(full), len(full[0])\n        whole = (rows, cols) == (len(obs), len(obs[0]))\n        seen = [[whole] * cols for _ in range(rows)]\n        if not whole:\n            r0, c0 = hidden.get('window') or [x - n // 2 for x, n in zip(hidden['agent'], world.shape)]\n            for r, row in enumerate(obs, r0):\n                for c, colour in enumerate(row, c0):\n                    if getattr(world, 'edges_joined', False):\n                        r, c = r % rows, c % cols\n                    if 0 \u003c= r \u003c rows and 0 \u003c= c \u003c cols and colour != world.colours.get('dark'):\n                        seen[r][c] = True\n        return {'full': full, 'seen': seen, 'state': self.describe(name, hidden)}\n", "sample_world/worlds/world_g.py": "\"\"\"World G. A port of an AutumnBench game (see autumnbench/). The rules are in worlds/README.md,\nnot here: read them after playing.\"\"\"\nfrom dataclasses import dataclass\n\nfrom sample_world.worlds.base import World\n\nSIZE = 16\nBODY = frozenset({(0, 0), (0, 1), (1, 0), (1, 1)})      # cells are (row, column)\n\n\n@dataclass(frozen=True)\nclass State:\n    day: bool             # in the original each drop also has a flag; it is always equal to this one\n    cloud: int            # column of the middle of the cloud, in row 0\n    water: frozenset\n    t: int\n\n\ndef _cloud_cells(s):\n    return {(0, s.cloud - 1), (0, s.cloud), (0, s.cloud + 1)}\n\n\nclass WorldG(World):\n    name, title = 'world_g', 'World G'\n    shape = (SIZE, SIZE)\n    active_keys = ('ArrowLeft', 'ArrowRight', 'ArrowDown', ' ', 'q')\n    colours = {'background': 0, 'gold': 4, 'gray': 9, 'blue': 5, 'lightblue': 2}\n\n    def _start(self, rng):\n        return State(day=True, cloud=4, water=frozenset(), t=0)\n\n    def _branches(self, s, key):\n        day, cloud, water = s.day, s.cloud, s.water\n        if key == 'ArrowDown':                          # on this key and the next, the water does not move\n            water = water | {(1, cloud)}\n        elif key == ' ':\n            day = not day\n        else:\n            taken = BODY | _cloud_cells(s) | water      # every drop looks at the grid as it was\n            fall = self._liquid if day else self._solid\n            water = frozenset(fall(drop, taken) for drop in water)\n            if key == 'ArrowLeft' and cloud > 1:\n                cloud -= 1\n            elif key == 'ArrowRight' and cloud \u003c SIZE - 2:\n                cloud += 1\n        return [(1.0, State(day, cloud, water, s.t + 1))]\n\n    @staticmethod\n    def _solid(drop, taken):\n        below = (drop[0] + 1, drop[1])\n        return below if below[0] \u003c SIZE and below not in taken else drop\n\n    @staticmethod\n    def _liquid(drop, taken):\n        r, c = drop\n        if r == SIZE - 1:\n            return drop\n        if (r + 1, c) not in taken:\n            return r + 1, c\n        holes = [x for x in range(SIZE) if (r + 1, x) not in taken and (r, x) not in taken]\n        if not holes:\n            return drop\n        nearest = min(holes, key=lambda x: (abs(x - c), -x))              # at equal distance, the right one\n        side = (r, c + (1 if nearest > c else -1))\n        return side if side not in taken else drop\n\n    def _grid(self, s):\n        grid = [[0] * SIZE for _ in range(SIZE)]\n        for cells, colour in ((BODY, 4 if s.day else 9), (_cloud_cells(s), 9), (s.water, 5 if s.day else 2)):\n            for r, c in cells:\n                grid[r][c] = colour\n        return grid\n\n    def _render(self, s):\n        return self._whole(s)\n\n    def hidden(self):\n        return {**super().hidden(), 'water': sorted(self._s.water)}\n", "sample_world/worlds/world_h.py": "\"\"\"World H. A port of an AutumnBench game (see autumnbench/). The rules are in worlds/README.md,\nnot here: read them after playing.\"\"\"\nfrom dataclasses import dataclass\n\nfrom sample_world.worlds.base import World\n\nSIZE = 16\n\n\n@dataclass(frozen=True)\nclass State:\n    row_1: frozenset      # cells are (row, column)\n    row_3: frozenset\n    hero: int             # column, in the last row\n    alive: bool\n    down: frozenset       # what the rows drop\n    up: frozenset         # what the hero sends up\n    t: int\n\n\ndef _moved(cells, dr, dc):\n    \"\"\"The cells moved; what leaves the grid is forgotten, as it can never come back.\"\"\"\n    return frozenset((r + dr, c + dc) for r, c in cells if 0 \u003c= r + dr \u003c SIZE)\n\n\nclass WorldH(World):\n    name, title = 'world_h', 'World H'\n    shape = (SIZE, SIZE)\n    active_keys = ('ArrowLeft', 'ArrowRight', 'ArrowUp', 'q')\n    colours = {'background': 0, 'blue': 5, 'gray': 9, 'orange': 1, 'red': 6}\n\n    def _start(self, rng):\n        return State(row_1=frozenset((1, c) for c in range(1, SIZE, 3)),\n                     row_3=frozenset((3, c) for c in range(2, SIZE, 3)),\n                     hero=8, alive=True, down=frozenset(), up=frozenset(), t=0)\n\n    def _branches(self, s, key):\n        # The rules of the original run in this order, and a later one overwrites an earlier one.\n        here = (SIZE - 1, s.hero)\n        down, up = _moved(s.down, 1, 0), _moved(s.up, -1, 0)\n        row_1, row_3, hero, alive = s.row_1, s.row_3, s.hero, s.alive\n        if key in ('ArrowLeft', 'ArrowRight'):\n            target = hero + (1 if key == 'ArrowRight' else -1)\n            if 0 \u003c= target \u003c SIZE and (SIZE - 1, target) not in s.down | s.up:\n                hero = target\n        if key == 'ArrowUp' and s.alive:\n            up |= {here}\n        if s.t % 5 == 0:\n            side = 1 if s.t % 10 == 0 else -1\n            row_1, row_3 = _moved(row_1, 0, side), _moved(row_3, 0, -side)\n        if s.up & s.row_1:\n            up, row_1 = s.up - s.row_1, s.row_1 - s.up\n        if s.up & s.row_3:\n            up, row_3 = s.up - s.row_3, s.row_3 - s.up\n        droppers = sorted(s.row_1 | s.row_3) if s.t % 5 == 2 else []\n        downs = [(1 / len(droppers), down | {x}) for x in droppers] or [(1.0, down)]\n        if here in s.down:\n            hero, alive = s.hero, False\n        if s.up & s.down:\n            up, downs = s.up - s.down, [(1.0, s.down - s.up)]\n        return [(p, State(row_1, row_3, hero, alive, d, up, s.t + 1)) for p, d in downs]\n\n    def _grid(self, s):\n        grid = [[0] * SIZE for _ in range(SIZE)]\n        hero = {(SIZE - 1, s.hero)}\n        for cells, colour in ((s.row_1, 5), (s.row_3, 5), (hero, 9 if s.alive else 0), (s.down, 1), (s.up, 6)):\n            for r, c in cells:\n                if 0 \u003c= c \u003c SIZE:                       # a row can drift out of sight, and come back\n                    grid[r][c] = colour\n        return grid\n\n    def _render(self, s):\n        return self._whole(s)\n\n    def hidden(self):\n        return {k: sorted(v) if isinstance(v, frozenset) else v for k, v in super().hidden().items()}\n", "sample_world/worlds/world_i.py": "\"\"\"World I. A port of an AutumnBench game (see autumnbench/). The rules are in worlds/README.md,\nnot here: read them after playing.\"\"\"\nfrom dataclasses import dataclass\n\nfrom sample_world.worlds.base import MOVES, World, add\n\nSIZE = 16\nFIXED = (7, 7)            # top cell of the red magnet: (row, column); its other cell is just below\n\n\n@dataclass(frozen=True)\nclass State:\n    magnet: tuple         # top cell of the blue magnet; it can be out of sight\n    t: int\n\n\ndef _below(cell):\n    return cell[0] + 1, cell[1]\n\n\ndef _pull(end, other):\n    \"\"\"One cell from end towards other if they are two cells apart in a straight line, else None.\"\"\"\n    dr, dc = other[0] - end[0], other[1] - end[1]\n    return (dr // 2, dc // 2) if (abs(dr), abs(dc)) in ((2, 0), (0, 2)) else None\n\n\ndef _touch(a, b):\n    return abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1\n\n\nclass WorldI(World):\n    name, title = 'world_i', 'World I'\n    shape = (SIZE, SIZE)\n    active_keys = ('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'q')\n    colours = {'background': 0, 'red': 6, 'blue': 5}\n\n    def _start(self, rng):\n        return State(magnet=(7, 4), t=0)\n\n    def _branches(self, s, key):\n        # The rules of the original run in this order, each on the result of the one before.\n        top, fixed = s.magnet, {FIXED, _below(FIXED)}\n        if key in MOVES:\n            target = add(top, MOVES[key])\n            if target not in fixed and _below(target) not in fixed:      # nothing stops it at the edge of the grid\n                top = target\n        if _touch(top, FIXED):\n            top = s.magnet\n        if _touch(_below(top), _below(FIXED)):\n            top = s.magnet\n        pull = _pull(top, _below(FIXED))\n        if pull:\n            top = add(top, pull)\n        pull = _pull(_below(top), FIXED)\n        if pull:\n            top = add(top, pull)\n        return [(1.0, State(top, s.t + 1))]\n\n    def _grid(self, s):\n        grid = [[0] * SIZE for _ in range(SIZE)]\n        for top, colour in ((FIXED, 6), (s.magnet, 5)):\n            for r, c in (top, _below(top)):\n                if 0 \u003c= r \u003c SIZE and 0 \u003c= c \u003c SIZE:\n                    grid[r][c] = colour\n        return grid\n\n    def _render(self, s):\n        return self._whole(s)\n", "sample_world/worlds/world_j.py": "\"\"\"World J. A port of an AutumnBench game (see autumnbench/). The rules are in worlds/README.md,\nnot here: read them after playing.\"\"\"\nfrom dataclasses import dataclass\n\nfrom sample_world.worlds.base import World\n\nSIZE = 16\nPLATFORMS = frozenset((r, c + d) for r, c in ((13, 4), (10, 8), (7, 11)) for d in (-1, 0, 1))\nJUMP = 4\n\n\n@dataclass(frozen=True)\nclass State:\n    player: tuple         # (row, column)\n    shots: int            # how many the player can still fire\n    coins: frozenset\n    enemy: int            # column of its middle, or -1 once it is gone\n    to_left: bool\n    bullets: frozenset\n    t: int\n\n\ndef _enemy_cells(column):\n    return frozenset((r, column + d) for r in (0, 1) for d in (-1, 0, 1)) if column >= 0 else frozenset()\n\n\nclass WorldJ(World):\n    name, title = 'world_j', 'World J'\n    shape = (SIZE, SIZE)\n    active_keys = ('ArrowLeft', 'ArrowRight', 'ArrowUp', ' ', 'q')\n    colours = {'background': 8, 'red': 6, 'darkorange': 1, 'gold': 4, 'blue': 5, 'mediumpurple': 7}\n\n    def _start(self, rng):\n        return State(player=(15, 7), shots=0, coins=frozenset({(12, 4), (4, 7), (6, 11)}), enemy=7, to_left=True,\n                     bullets=frozenset(), t=0)\n\n    def _branches(self, s, key):\n        # The rules of the original run in this order, and a later one overwrites an earlier one.\n        body = _enemy_cells(s.enemy)\n        taken = PLATFORMS | s.coins | body | s.bullets | {s.player}\n\n        def moved(dr, dc):\n            target = (s.player[0] + dr, s.player[1] + dc)\n            inside = target[0] \u003c SIZE and 0 \u003c= target[1] \u003c SIZE           # a jump can go above the grid\n            return target if inside and target not in taken else s.player\n\n        def onto_coin_or(dr, dc):\n            target = (s.player[0] + dr, s.player[1] + dc)\n            return target if target in s.coins else moved(dr, dc)\n\n        fallen = moved(1, 0)\n        player, shots, coins = onto_coin_or(1, 0), s.shots, s.coins\n        bullets = frozenset((r, c) if (r - 1, c) in PLATFORMS else (r - 1, c) for r, c in s.bullets if r > 0)\n        to_left = s.to_left\n        if s.enemy == 1:\n            to_left = False\n        elif s.enemy == SIZE - 2:\n            to_left = True\n        enemy = s.enemy + (-1 if to_left else 1) if s.enemy >= 0 else -1\n        if key == 'ArrowLeft':\n            player = onto_coin_or(0, -1)\n        elif key == 'ArrowRight':\n            player = onto_coin_or(0, 1)\n        elif key == 'ArrowUp' and fallen == s.player:\n            player = moved(-JUMP, 0)\n        if s.player in s.coins:\n            coins, player, shots = s.coins - {s.player}, fallen, s.shots + 1\n        if key == ' ' and s.shots > 0:\n            bullets, player, shots = s.bullets | {s.player}, fallen, s.shots - 1\n        if body & s.bullets:\n            bullets, enemy = s.bullets - body, -1\n        return [(1.0, State(player, shots, coins, enemy, to_left, bullets, s.t + 1))]\n\n    def _grid(self, s):\n        grid = [[8] * SIZE for _ in range(SIZE)]\n        for cells, colour in (({s.player}, 6), (PLATFORMS, 1), (s.coins, 4), (_enemy_cells(s.enemy), 5), (s.bullets, 7)):\n            for r, c in cells:\n                if r >= 0:\n                    grid[r][c] = colour\n        return grid\n\n    def _render(self, s):\n        return self._whole(s)\n\n    def hidden(self):\n        return {k: sorted(v) if isinstance(v, frozenset) else v for k, v in super().hidden().items()}\n", "sample_world/worlds/world_k.py": "\"\"\"World K. A port of an AutumnBench game (see autumnbench/). The rules are in worlds/README.md,\nnot here: read them after playing.\"\"\"\nfrom dataclasses import dataclass\n\nfrom sample_world.worlds.base import World\n\nSIZE = 17\nSOURCES = frozenset((2, c) for c in (2, 6, 10, 14))\nEVERY = 5\n\n\n@dataclass(frozen=True)\nclass State:\n    wind: int             # -1: to the left, 0: none, 1: to the right\n    drops: frozenset      # cells are (row, column); a drop out of sight at a side can come back\n    t: int\n\n\nclass WorldK(World):\n    name, title = 'world_k', 'World K'\n    shape = (SIZE, SIZE)\n    active_keys = ('ArrowLeft', 'ArrowRight', 'q')\n    colours = {'background': 0, 'lightblue': 2, 'gray': 9}\n\n    def _start(self, rng):\n        return State(wind=0, drops=frozenset(), t=0)\n\n    def _branches(self, s, key):\n        drops = frozenset((r + 1, c + s.wind) for r, c in s.drops if r + 1 \u003c SIZE)       # the wind before this key\n        if s.t % EVERY == 2:\n            drops |= SOURCES\n        wind = s.wind + {'ArrowLeft': -1, 'ArrowRight': 1}.get(key, 0)\n        return [(1.0, State(max(-1, min(1, wind)), drops, s.t + 1))]\n\n    def _grid(self, s):\n        grid = [[9 if r \u003c 2 else 0 for _ in range(SIZE)] for r in range(SIZE)]\n        for r, c in s.drops:\n            if 0 \u003c= c \u003c SIZE:\n                grid[r][c] = 2\n        return grid\n\n    def _render(self, s):\n        return self._whole(s)\n\n    def hidden(self):\n        return {**super().hidden(), 'drops': sorted(self._s.drops)}\n", "sample_world/worlds/partial.py": "\"\"\"Worlds G to K seen through a window: GP, HP, IP, JP and KP.\n\nThe world inside is the exact port, with the same rules. Only what is seen changes: a 7x7 window, which\nthe player moves with W, A, S and D. A look takes a step, in which the world goes on as after any key\nthat does nothing. Where the window is, is hidden like the rest of the state.\n\"\"\"\nfrom dataclasses import dataclass\n\nfrom sample_world.worlds.base import World\nfrom sample_world.worlds.world_g import WorldG\nfrom sample_world.worlds.world_h import WorldH\nfrom sample_world.worlds.world_i import WorldI\nfrom sample_world.worlds.world_j import WorldJ\nfrom sample_world.worlds.world_k import WorldK\n\nSIZE = 7\nLOOK = {'w': (-1, 0), 'a': (0, -1), 's': (1, 0), 'd': (0, 1)}\nSTRIDE = 3                # cells that the window moves at a time; it stays inside the grid\n\n\n@dataclass(frozen=True)\nclass State:\n    inner: object         # the state of the world inside\n    window: tuple         # (row, column) of the top left cell seen\n    t: int\n\n\nclass PartialView(World):\n    Inner, first_window = None, (0, 0)\n    shape = (SIZE, SIZE)\n\n    def __init__(self):\n        super().__init__()\n        self._inner = self.Inner()\n\n    def _start(self, rng):\n        return State(self._inner._start(rng), self.first_window, 0)\n\n    def _branches(self, s, key):\n        window = s.window\n        if key in LOOK:\n            window = tuple(max(0, min(side - SIZE, x + STRIDE * d))\n                           for side, x, d in zip(self.Inner.shape, window, LOOK[key]))\n        return [(p, State(inner, window, s.t + 1)) for p, inner in self._inner._branches(s.inner, key)]\n\n    def _grid(self, s):\n        return self._inner._grid(s.inner)\n\n    def _render(self, s):\n        r, c = s.window\n        return self._whole(s)[r:r + SIZE, c:c + SIZE].copy()\n\n    def hidden(self):\n        self._inner._s, self._inner.seed = self._s.inner, self.seed\n        return {**self._inner.hidden(), 'window': self._s.window, 't': self._s.t}\n\n\ndef _partial(inner, first_window):\n    \"\"\"The class of a world seen through a window, which starts over what the player controls.\"\"\"\n    letter = inner.title.split()[-1]\n    return type(f'World{letter}P', (PartialView,), {\n        '__module__': __name__, '__doc__': f'{inner.title} seen through a window.',\n        'Inner': inner, 'first_window': first_window, 'colours': inner.colours,\n        'name': f'{inner.name}_partial', 'title': f'{inner.title}P', 'active_keys': inner.active_keys + tuple(LOOK)})\n\n\nWorldGP = _partial(WorldG, (0, 1))\nWorldHP = _partial(WorldH, (9, 5))\nWorldIP = _partial(WorldI, (4, 1))\nWorldJP = _partial(WorldJ, (9, 4))\nWorldKP = _partial(WorldK, (0, 5))\n", "main.py": "from engine import Playing\n\nfrom sample_world.worlds.world_g import WorldG\n\nfrom sample_world.worlds.world_h import WorldH\n\nfrom sample_world.worlds.world_i import WorldI\n\nfrom sample_world.worlds.world_j import WorldJ\n\nfrom sample_world.worlds.world_k import WorldK\n\nfrom sample_world.worlds import world_g as g\n\nfrom sample_world.worlds import world_h as h\n\nfrom sample_world.worlds import world_i as i\n\nfrom sample_world.worlds import world_j as j\n\nfrom sample_world.worlds import world_k as k\n\nfrom sample_world.worlds import partial\n\nWINDS, TURNS = ('up', 'right', 'down', 'left', 'no wind'), ('nothing', 'a quarter turn clockwise', 'a half turn', 'a quarter turn anticlockwise')\n\ndef at(cell):\n    return f'row {cell[0]}, column {cell[1]}'\n\n\ndef steps(n):\n    return f'{n} step' + ('' if n == 1 else 's')\n\n\ndef _state_g(h):\n    return [('Time', 'day' if h['day'] else 'night'), ('Drops and ice cubes', str(len(h['water'])))]\n\n\ndef _state_h(h):\n    out = sum(not 0 \u003c= col \u003c 16 for _, col in h['row_1'] + h['row_3'])\n    return [('Next sideways shift', f\"in {steps((-h['t']) % 5 + 1)}\"),\n            ('Next bomb', f\"in {steps((2 - h['t']) % 5 + 1)}\"),\n            ('You', f\"column {h['hero']}, \" + ('can shoot' if h['alive'] else 'can no longer shoot')),\n            ('Aliens out of sight', str(out))]\n\n\ndef _state_i(h):\n    r, c = h['magnet']\n    return [('Your magnet', at((r, c)) + ('' if 0 \u003c= c \u003c 16 and -1 \u003c= r \u003c 16 else ' (out of sight)'))]\n\n\ndef _state_j(h):\n    return [('You', at(h['player'])), ('Shots you can fire', str(h['shots'])), ('Coins left', str(len(h['coins']))),\n            ('Enemy', 'gone' if h['enemy'] \u003c 0 else 'moving ' + ('left' if h['to_left'] else 'right'))]\n\n\ndef _state_k(h):\n    out = sum(not 0 \u003c= col \u003c 17 for _, col in h['drops'])\n    return [('Wind blows', {-1: 'left', 0: 'no wind', 1: 'right'}[h['wind']]),\n            ('Next rain', f\"in {steps((2 - h['t']) % 5 + 1)}\"), ('Drops out of sight', str(out))]\n\n\nSTATES = {'G': _state_g, 'H': _state_h, 'I': _state_i, 'J': _state_j, 'K': _state_k}\n\ndef state(letter, hidden):\n    out = STATES[letter[0]](hidden)\n    if 'window' in hidden:\n        (r, c), n = hidden['window'], partial.SIZE - 1\n        out = out + [('Your view', f'rows {r} to {r + n}, columns {c} to {c + n}')]\n    return out\n\n\nplaying = Playing({'G': WorldG, 'H': WorldH, 'I': WorldI, 'J': WorldJ, 'K': WorldK, 'GP': partial.WorldGP, 'HP': partial.WorldHP, 'IP': partial.WorldIP, 'JP': partial.WorldJP, 'KP': partial.WorldKP}, state)\n"}};
+let python = null;
+async function startPython() {
+  const py = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/npm/pyodide@0.28.3/' });
+  for (const [path, text] of Object.entries(PAGE_DATA.files)) {
+    const folder = '/home/pyodide/' + path.split('/').slice(0, -1).join('/');
+    py.FS.mkdirTree(folder);
+    py.FS.writeFile('/home/pyodide/' + path, text);
+  }
+  py.runPython('import sys, json; sys.path.insert(0, "/home/pyodide"); from main import playing');
+  return py.runPython('lambda name, *args: json.dumps(getattr(playing, name)(*args))');
+}
+window.askWorlds = async (path, body) => {
+  const url = new URL(path, 'http://here'), name = url.pathname.split('/').pop(), world = url.searchParams.get('world');
+  if (name === 'worlds') return PAGE_DATA.catalogue;
+  if (name === 'rules') return PAGE_DATA.rules[world];
+  const box = document.getElementById('problem');
+  try {
+    if (!python) {
+      box.textContent = 'Loading the worlds. The first time takes a few seconds.';
+      box.hidden = false;
+      python = startPython();
+    }
+    const ask = await python;
+    const answer = JSON.parse(body ? (body.key === undefined ? ask(name, body.world) : ask(name, body.world, body.key)) : ask(name, world));
+    box.hidden = true;
+    return answer;
+  } catch (e) {
+    console.error(e);
+    box.textContent = 'The worlds could not be loaded. Check your internet connection, then reload this page.';
+    box.hidden = false;
+    return null;
+  }
+};
+</script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let palette = [], shapes = {}, keys = new Set(), worlds = {}, groups = {}, current = null, queue = [], busy = false;
+
+const BLACK = 0, LINE = '#3a3a3a', FOG = 'rgba(105, 118, 135, 0.42)';
+
+// The squares of a scene: [column, row, colour] on a finer grid, n squares per cell.
+// They are made from the colours alone. Without a world, each cell is one square: what an agent gets.
+function squares(grid, world) {
+  const out = [], stamp = (shape, x, y, colour) => shapes[shape].forEach((row, r) => [...row].forEach((s, c) => { if (s === '#') out.push([x + c, y + r, colour]); }));
+  if (!world) {
+    grid.forEach((row, y) => row.forEach((c, x) => out.push([x, y, c])));
+    return { n: 1, out };
+  }
+  const shapeOf = Object.fromEntries(world.things.map(([c, shape]) => [c, shape]));
+  const n = grid.length >= 16 ? 3 : 5;
+  const sky = 'sun' === shapeOf[4];              // world G: the sun or moon and the cloud are larger than a cell
+  if (sky) {
+    const day = grid[1][0] === 4;
+    stamp(day ? 'sun' : 'moon', 0, 0, day ? 4 : 9);
+    const x = (grid[0].lastIndexOf(9) - 2) * n;
+    for (let i = out.length - 1; i >= 0; i--) if (out[i][1] < n && out[i][0] >= x) out.splice(i, 1);   // the cloud hides it
+    stamp('cloud', x, 0, 9);
+  }
+  grid.forEach((row, y) => row.forEach((c, x) => {
+    if (shapeOf[c] && !(sky && (c === 4 || c === 9))) stamp(shapeOf[c], x * n, y * n, c);
+  }));
+  return { n, out };
+}
+
+// Drawn at the exact size of the screen's pixels, so that every line of the grid is even.
+function paint(cols, rows, out, width, fog, lines = true, background = BLACK) {
+  const dpr = window.devicePixelRatio || 1, size = Math.max(1, Math.floor(width * dpr / cols));
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  canvas.className = 'scene'; canvas.width = cols * size; canvas.height = rows * size;
+  canvas.style.width = `${canvas.width / dpr}px`;
+  ctx.fillStyle = palette[background]; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (const [x, y, c] of out) { ctx.fillStyle = palette[c]; ctx.fillRect(x * size, y * size, size, size); }
+  if (fog) fog(ctx, size);
+  if (lines && size >= 4 * dpr) {
+    ctx.fillStyle = LINE;
+    const line = Math.max(1, Math.round(dpr));
+    for (let x = 0; x <= cols; x++) ctx.fillRect(Math.min(x * size, canvas.width - line), 0, line, canvas.height);
+    for (let y = 0; y <= rows; y++) ctx.fillRect(0, Math.min(y * size, canvas.height - line), canvas.width, line);
+  }
+  return canvas;
+}
+
+const backgroundOf = (w) => w.things.find(([, shape]) => !shape)[0];         // black, but white in one world
+const lookNow = () => document.querySelector('[name=look]:checked').value;
+
+// crop: [row, column, size] of a window; grid is then the whole world, and only the window is drawn
+function scene(grid, w, seen, width, lines = true, look = lookNow(), crop = null) {
+  if (look === 'pictures') return drawing(grid, w, seen, crop);
+  const { n, out } = squares(grid, look === 'shapes' ? w : null);
+  if (crop) {
+    const side = crop[2] * n, cut = out.map(([x, y, c]) => [x - crop[1] * n, y - crop[0] * n, c]);
+    return paint(side, side, cut.filter(([x, y]) => x >= 0 && y >= 0 && x < side && y < side), width, null, lines, backgroundOf(w));
+  }
+  return paint(grid[0].length * n, grid.length * n, out, width, seen && ((ctx, size) => {
+    ctx.fillStyle = FOG;                         // cells out of view
+    seen.forEach((row, y) => row.forEach((s, x) => { if (!s) ctx.fillRect(x * n * size, y * n * size, n * size, n * size); }));
+  }), lines, backgroundOf(w));
+}
+
+function node(name, attributes) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [k, v] of Object.entries(attributes)) n.setAttribute(k, v);
+  return n;
+}
+
+const GROUND = { table: '#ead9bd', day: '#cfeafb', rain: '#dbe4ec', pavement: '#d9d5cc', sand: '#f2dfa8', boards: '#e6cfa6', grass: '#b9d98d', path: '#dccfae', space: '#141b3a' };
+
+// The look with pictures. It too is made from the colours alone.
+function drawing(grid, world, seen, crop) {
+  const rows = grid.length, cols = grid[0].length;
+  const view = crop ? `${crop[1]} ${crop[0]} ${crop[2]} ${crop[2]}` : `0 0 ${cols} ${rows}`;
+  const svg = node('svg', { viewBox: view, class: 'scene' });
+  const put = (id, x, y, w = 1, h = 1) => svg.append(node('use', { href: `#${id}`, x, y, width: w, height: h }));
+  const each = (f) => grid.forEach((row, y) => row.forEach((c, x) => f(c, x, y)));
+  if (world.ground === 'sky') {
+    const day = grid[0][0] === 4 || grid[1][0] === 4;
+    svg.append(node('rect', { width: cols, height: rows,
+      fill: crop && (crop[0] > 1 || crop[1] > 1) ? '#8aa3bd' : day ? '#cfeafb' : '#28345c' }));       // no hint when the sun is out of view
+    put(day ? 'p-sun' : 'p-moon', 0, 0, 2, 2);
+    put('p-cloud', grid[0].lastIndexOf(9) - 2, 0, 3, 1);
+    each((c, x, y) => { if (c === 5) put('p-drop', x, y); if (c === 2) put('p-cube', x, y); });
+  } else {
+    const pictures = Object.fromEntries(world.things.map(([c, , picture]) => [c, picture]));
+    // pictures overlap a little, so that no line shows between two cells
+    svg.append(node('rect', { width: cols, height: rows, fill: GROUND[world.ground] }));
+    each((c, x, y) => put(`g-${world.ground}`, x, y, 1.03, 1.03));
+    each((c, x, y) => { if (pictures[c]) put(`p-${pictures[c]}`, x, y, 1.03, 1.03); });
+  }
+  if (seen) {
+    const unseen = seen.flatMap((row, y) => row.map((s, x) => (s ? '' : `M${x} ${y}h1v1h-1z`))).join('');
+    svg.append(node('path', { d: unseen, fill: '#101a2a', 'fill-opacity': 0.5, 'shape-rendering': 'crispEdges' }));
+  }
+  return svg;
+}
+
+async function call(path, body) {
+  if (window.askWorlds) return window.askWorlds(path, body);          // a page without a server (build_site.py)
+  try {
+    const res = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(res.status);
+    $('problem').hidden = true;
+    return await res.json();
+  } catch (e) {
+    $('problem').textContent = 'The page cannot reach the worlds. Check that the hub is still running in your terminal, then reload this page.';
+    $('problem').hidden = false;
+    return null;
+  }
+}
+
+function fill(list, items, make) { list.replaceChildren(...items.map(make)); }
+function el(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
+
+// The world being played: its letter, with a P when it is seen through a window
+const playing = () => current + (worlds[current].partial && $('partial').checked ? 'P' : '');
+
+let last = null;                                 // the last observation of the current world
+
+async function show(id, result) {
+  if (!result || id !== playing()) return;
+  last = result;
+  $('step').textContent = `Step ${result.step}`;
+  await refresh();
+}
+
+async function refresh() {
+  if (!current) return;
+  const id = playing(), whole = $('whole').checked, live = !$('rules').hidden && $('peek').checked;
+  const inside = whole || live ? await call(`/api/inside?world=${id}`) : null;
+  if (id !== playing() || !last) return;
+  const w = worlds[current];
+  const cropped = !(whole && inside) && last.window;
+  const crop = cropped ? [...last.window, last.obs.length] : null;
+  const grid = whole && inside ? inside.full : cropped ? last.full : last.obs, seen = whole && inside ? inside.seen : null;
+  const width = $('game').clientWidth;
+  if ($('compare').checked) {
+    const panel = (title, look) => { const f = el('figure', ''); f.append(el('figcaption', title), scene(grid, w, seen, (width - 20) / 2, true, look, crop)); return f; };
+    $('game').replaceChildren(panel('Plain squares', 'squares'), panel(lookNow() === 'pictures' ? 'Pictures' : 'Grid shapes', lookNow()));
+  } else $('game').replaceChildren(scene(grid, w, seen, width, true, lookNow(), crop));
+  $('live').hidden = !(live && inside);
+  if (live && inside) fill($('state'), inside.state, ([name, value]) => { const row = el('div', ''); row.append(el('dt', name), el('dd', value)); return row; });
+}
+
+function legend() {
+  if (!current) return;
+  const w = worlds[current], looks = $('compare').checked ? ['squares', lookNow()] : [lookNow()];
+  fill($('things'), w.things, ([c, shape, picture, name]) => {
+    const row = el('div', '');
+    row.append(...looks.map((look) => icon(w, look, c, shape, picture)), el('span', name));
+    return row;
+  });
+}
+
+function icon(w, look, c, shape, picture) {
+  if (look === 'pictures') {
+    const svg = node('svg', { viewBox: '0 0 1 1' });
+    if (w.ground === 'sky') svg.append(node('rect', { width: 1, height: 1, fill: picture === 'moon' ? '#28345c' : '#cfeafb' }));
+    else svg.append(node('use', { href: `#g-${w.ground}`, width: 1, height: 1 }));
+    if (picture) svg.append(node('use', { href: `#p-${picture}`, width: 1, height: 1 }));
+    return svg;
+  }
+  const rows = look === 'shapes' && shape ? shapes[shape] : ['#'], out = [];
+  const side = Math.max(rows.length, rows[0].length), top = Math.floor((side - rows.length) / 2);
+  rows.forEach((line, r) => [...line].forEach((s, x) => { if (s === '#') out.push([x, r + top, c]); }));
+  return paint(side, side, out, 40, null, true, backgroundOf(w));
+}
+
+async function choose(letter) {
+  current = letter; queue = []; last = null;
+  const w = worlds[letter];
+  document.querySelectorAll('.tile').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.letter === letter)));
+  $('title').textContent = document.title = `${letter}. ${w.name}`;
+  $('about').textContent = w.about; $('look').textContent = w.look;
+  legend();
+  $('group').textContent = groups[w.group].label;
+  describeView();
+  hideRules();
+  history.replaceState(null, '', `#${letter}`);
+  $('game').focus({ preventScroll: true });
+  const id = playing();
+  await show(id, await call(`/api/now?world=${id}`));
+}
+
+function describeView() {                          // what depends on the size of the view
+  const w = worlds[current], partial = playing() !== current;
+  $('window').hidden = !w.partial; $('looking').hidden = !partial;
+  fill($('keys'), partial ? [...w.keys, 'W, A, S, D: move your view'] : w.keys, (x) => el('li', x));
+  $('about').textContent = w.about + (partial ? ' You see only a small part of the grid at a time.' : '');
+  $('facts').textContent = `${w.origin}. You see ${partial ? '7 × 7 cells at a time, of ' + w.view : w.view + ' cells at a time'}. There is no score and no end.`;
+}
+
+$('partial').addEventListener('change', async () => {
+  queue = []; last = null;
+  describeView(); hideRules();
+  const id = playing();
+  await show(id, await call(`/api/now?world=${id}`));
+});
+
+function hideRules() {
+  $('rules').hidden = true; $('live').hidden = true;
+  $('reveal').textContent = 'Show the hidden rules'; $('reveal').setAttribute('aria-expanded', 'false');
+}
+
+$('reveal').addEventListener('click', async () => {
+  if (!current) return;
+  if (!$('rules').hidden) return hideRules();
+  const id = playing(), r = await call(`/api/rules?world=${id}`);
+  if (!r || id !== playing()) return;
+  fill($('list'), r.rules, (x) => el('li', x));
+  fill($('unseen'), r.hidden, (x) => el('li', x));
+  $('tests').textContent = r.tests;
+  $('rules').hidden = false;
+  $('reveal').textContent = 'Hide the rules'; $('reveal').setAttribute('aria-expanded', 'true');
+  await refresh();
+});
+$('peek').addEventListener('change', refresh);
+$('whole').addEventListener('change', refresh);
+function comparing() {                             // the first version is then always on the left
+  const on = $('compare').checked;
+  $('stage').classList.toggle('compare', on);
+  $('first').hidden = on;
+  if (on && lookNow() === 'squares') document.querySelector('[name=look][value=shapes]').checked = true;
+}
+$('compare').addEventListener('change', () => { comparing(); legend(); thumbnails(); refresh(); });
+comparing();
+window.addEventListener('resize', () => refresh());
+document.querySelectorAll('[name=look]').forEach((x) => x.addEventListener('change', () => { legend(); thumbnails(); refresh(); }));
+
+async function press(key) {
+  if (!current) return;
+  queue.push(key);
+  if (busy) return;
+  busy = true;
+  while (queue.length) { const id = playing(); await show(id, await call('/api/step', { world: id, key: queue.shift() })); }
+  busy = false;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !current || e.target.type === 'radio') return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (!keys.has(key) || key === 'Tab' || key === 'Escape') return;       // Tab and Escape stay with the browser
+  if ((key === ' ' || key === 'Enter') && e.target.closest('button, input')) return;   // they press the button
+  e.preventDefault();
+  press(key);
+});
+let mouse = false;                              // after a mouse click, the keyboard goes back to the world
+document.addEventListener('pointerdown', () => { mouse = true; }, true);
+document.addEventListener('keydown', () => { mouse = false; }, true);
+document.addEventListener('click', (e) => { if (mouse && e.target.closest('button, input')) $('game').focus({ preventScroll: true }); });
+document.querySelectorAll('#pad button, #looking button').forEach((b) => b.addEventListener('click', () => press(b.dataset.key)));
+$('reset').addEventListener('click', async () => {
+  if (!current) return;
+  queue = [];
+  const id = playing();
+  $('game').focus({ preventScroll: true });
+  await show(id, await call('/api/reset', { world: id }));
+});
+
+function thumbnails() {                            // the small picture on each tile
+  document.querySelectorAll('.tile').forEach((tile) => {
+    const w = worlds[tile.dataset.letter];
+    tile.querySelector('.scene')?.remove();
+    tile.prepend(scene(w.picture, w, null, 288, false));
+  });
+}
+
+(async () => {
+  const c = await call('/api/worlds');
+  if (!c) return;
+  if (!c.shapes) {                               // the page is newer than the hub that serves it
+    $('problem').textContent = 'The hub was updated while it was running. In your terminal, stop it with Ctrl-C and start it again, then reload this page.';
+    $('problem').hidden = false;
+    return;
+  }
+  palette = c.palette; shapes = c.shapes; keys = new Set(c.keys);
+  for (const g of c.groups) {
+    groups[g.id] = g;
+    const box = el('section', ''), tiles = el('div', ''), n = c.worlds.filter((w) => w.group === g.id).length;
+    box.className = n === 1 ? 'group alone' : 'group'; tiles.className = 'tiles'; g.tiles = tiles;
+    box.style.setProperty('--n', n === 1 ? 2 : Math.min(n, 8));
+    box.append(el('h2', g.name), el('p', g.note), tiles);
+    $('worlds').append(box);
+  }
+  for (const w of c.worlds) {
+    worlds[w.letter] = w;
+    const tile = el('button', '');
+    tile.className = 'tile'; tile.dataset.letter = w.letter;
+    tile.append(el('b', w.letter), el('span', w.name));
+    tile.addEventListener('click', () => choose(w.letter));
+    groups[w.group].tiles.append(tile);
+  }
+  thumbnails();
+  const wanted = location.hash.slice(1);
+  choose(worlds[wanted] ? wanted : c.worlds[0].letter);
+})();
+</script>
+</body>
+</html>
